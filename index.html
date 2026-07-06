@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha Técnica Avançada</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-color: #f8fafc;
+            --border: #cbd5e1;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e2e8f0;
+            color: #334155;
+            margin: 0;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 900px) {
+            .dashboard-grid { grid-template-columns: 320px 1fr; }
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .header-card { 
+            background: linear-gradient(135deg, var(--primary), #1e293b); 
+            color: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-bottom: 25px; 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
+        }
+        .restaurante-input { background: transparent; border: none; color: #94a3b8; font-size: 13px; font-weight: 600; width: 100%; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .restaurante-input:focus { outline: none; color: white; }
+        .receita-input { background: transparent; border: none; color: white; font-size: 28px; font-weight: bold; width: 100%; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 4px; }
+        .receita-input:focus { outline: none; border-bottom: 1px solid white; }
+        
+        .app-footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 13px;
+            border-top: 1px dashed var(--border);
+        }
+        
+        h2 { color: var(--primary); font-size: 16px; border-bottom: 2px solid var(--bg-color); padding-bottom: 8px; margin-top: 0; display: flex; justify-content: space-between; align-items: center;}
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 15px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background-color: var(--bg-color); color: var(--primary); font-weight: 600; }
+        
+        .input-group {
+            display: flex;
+            align-items: stretch;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            width: 100%;
+        }
+        .input-group-text {
+            background-color: #f1f5f9;
+            color: #64748b;
+            padding: 6px 10px;
+            font-size: 13px;
+            border-right: 1px solid var(--border);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        .input-group-text.suffix {
+            border-right: none;
+            border-left: 1px solid var(--border);
+        }
+        .input-group input {
+            border: none;
+            border-radius: 0;
+            width: 100%;
+            padding: 6px;
+            box-sizing: border-box;
+            text-align: right;
+        }
+        .input-group input:focus { outline: none; background-color: #f0f9ff; }
+        
+        input[type="text"].input-simples, input[type="number"].input-simples { 
+            width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box; 
+        }
+        input[type="number"].input-simples { text-align: right; }
+        
+        .input-destaque { background-color: #f0f9ff; font-weight: bold; }
+        .readonly-calc { background-color: #f1f5f9 !important; color: #64748b; font-weight: bold; text-align: right; border: none; }
+        
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        
+        .btn { background-color: var(--secondary); color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .btn:hover { background-color: #1d4ed8; }
+        .btn-remover { background-color: var(--danger); padding: 4px 8px; }
+
+        .linha-custo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0; font-size: 14px; }
+        .linha-vertical { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+        .linha-vertical label { font-size: 12px; color: #64748b; font-weight: bold; }
+        
+        .valor-final { font-size: 20px; font-weight: bold; }
+        .text-danger { color: var(--danger); }
+        .text-success { color: var(--success); }
+        .text-warning { color: var(--warning); }
+
+        /* Estilos de Impressão (Ficha em 1 página A4) */
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            body { background-color: white; padding: 0; font-size: 11px; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            
+            /* layout para folha A4 */
+            .dashboard-grid { display: block; }
+            .painel-lateral { display: flex; gap: 10px; margin-bottom: 10px; }
+            .painel-lateral .card { flex: 1; margin-bottom: 0 !important; }
+            
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            
+            .header-card { padding: 0 0 10px 0 !important; margin-bottom: 15px !important; background: transparent !important; box-shadow: none !important; border-bottom: 2px solid black !important; border-radius: 0 !important; }
+            .restaurante-input { color: #555 !important; font-size: 12px !important; margin-bottom: 2px !important; text-transform: uppercase; }
+            .receita-input { color: black !important; font-size: 24px !important; padding: 0 !important; border: none !important; }
+            
+            .app-footer { margin-top: 15px; padding: 10px 0; font-size: 10px; color: #555 !important; border-top: 1px solid #ccc !important; }
+            
+            h2 { font-size: 13px; margin-bottom: 8px; padding-bottom: 4px; }
+            
+            .btn, #btn-imprimir, td:last-child, th:last-child { display: none !important; }
+            
+            .card { box-shadow: none; border: 1px solid var(--border) !important; padding: 8px !important; margin-bottom: 10px !important; break-inside: avoid; }
+            
+            .input-group { border: none !important; background: transparent !important; }
+            input, .input-simples { 
+                border: none !important; 
+                height: auto; 
+                padding: 0 !important; 
+                font-size: 11px;
+                background-color: transparent !important;
+            }
+            .readonly-calc, .input-destaque { 
+                border: none !important;
+                padding: 2px 4px !important; 
+                font-size: 11px;
+            }
+            .input-group-text { 
+                border: none !important; 
+                background: transparent !important; 
+                padding: 0 4px 0 0 !important; 
+                font-size: 11px; 
+            }
+            
+            table { margin-bottom: 5px; font-size: 10px; }
+            th, td { padding: 4px 2px; }
+            .linha-custo { margin-bottom: 4px; padding-bottom: 4px; font-size: 11px; }
+            .linha-vertical { margin-bottom: 4px; gap: 2px; }
+            .linha-vertical label { font-size: 10px; }
+            .valor-final { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header-card" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;">
+        <div style="flex: 1;">
+            <input type="text" class="restaurante-input" value="NOME DO SEU RESTAURANTE" placeholder="Ex: Nome do Restaurante">
+            <input type="text" class="receita-input" value="Hambúrguer Clássico (Edite o título)" placeholder="Ex: Nome do Prato">
+        </div>
+        <button id="btn-imprimir" class="btn" style="background-color: white; color: var(--primary); font-weight: bold; padding: 10px 20px; font-size: 14px; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-radius: 8px; margin-top: 5px;" onclick="window.print()">
+            🖨️ Imprimir
+        </button>
+    </div>
+
+    <div class="dashboard-grid">
+        
+        <div class="painel-lateral">
+            <div class="card" style="margin-bottom: 20px; border-left: 4px solid var(--warning);">
+                <h2>1. Custos Globais (Rateio)</h2>
+                
+                <div class="linha-vertical">
+                    <label>Faturamento Médio Mensal</label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input type="text" id="fat-mensal" class="input-global input-destaque mascara-moeda" value="50.000,00">
+                    </div>
+                </div>
+                <div class="linha-vertical">
+                    <label>Total Folha de Pagto. (CMO)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input type="text" id="folha-mensal" class="input-global mascara-moeda" value="6.000,00">
+                    </div>
+                </div>
+                <div class="linha-vertical">
+                    <label>Custos Fixos (Aluguel, Luz, etc)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input type="text" id="fixo-mensal" class="input-global mascara-moeda" value="7.500,00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 4px solid var(--secondary);">
+                <h2>2. Índices Aplicados no Prato</h2>
+                <div class="linha-custo">
+                    <span>Mão de Obra:</span>
+                    <div class="input-group" style="width: 100px;">
+                        <input type="text" id="cmo-perc" class="readonly-calc" value="0,0" readonly>
+                        <span class="input-group-text suffix">%</span>
+                    </div>
+                </div>
+                <div class="linha-custo">
+                    <span>Custos Fixos:</span>
+                    <div class="input-group" style="width: 100px;">
+                        <input type="text" id="fixo-perc" class="readonly-calc" value="0,0" readonly>
+                        <span class="input-group-text suffix">%</span>
+                    </div>
+                </div>
+                <div class="linha-custo">
+                    <span>Impostos (Ex: Simples):</span>
+                    <div class="input-group" style="width: 100px;">
+                        <input type="number" id="imposto-perc" class="input-calc" value="8" step="0.1">
+                        <span class="input-group-text suffix">%</span>
+                    </div>
+                </div>
+                <div class="linha-custo">
+                    <span>Taxas (Cartão/iFood):</span>
+                    <div class="input-group" style="width: 100px;">
+                        <input type="number" id="taxa-perc" class="input-calc" value="5" step="0.1">
+                        <span class="input-group-text suffix">%</span>
+                    </div>
+                </div>
+                <div class="linha-custo" style="font-weight: bold; background: #f1f5f9; padding: 10px; border-radius: 4px; margin-top: 15px;">
+                    <span>Soma das Despesas:</span>
+                    <span id="despesas-total" class="text-danger">0.0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="painel-principal">
+            
+            <div class="card" style="margin-bottom: 20px; border-top: 4px solid var(--primary);">
+                <h2>
+                    3. Ingredientes e Custos
+                    <button class="btn" onclick="adicionarLinha()">+ Add Ingrediente</button>
+                </h2>
+                <table id="tabela-ingredientes">
+                    <thead>
+                        <tr>
+                            <th width="22%">Ingrediente</th>
+                            <th width="8%">UDM</th>
+                            <th width="12%">Qtd Prato<br><small>(PL)</small></th>
+                            <th width="10%">Fator<br><small>(FC)</small></th>
+                            <th width="12%">Saída Estq.<br><small>(PB)</small></th>
+                            <th width="18%">Custo Unit.</th>
+                            <th width="13%" class="text-right">Total</th>
+                            <th width="5%"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" class="input-simples" value="Carne Moida"></td>
+                            <td><input type="text" class="input-simples" value="KG"></td>
+                            <td><input type="number" class="pl input-simples input-calc" value="0.180" step="0.001"></td>
+                            <td><input type="number" class="fc input-simples input-calc" value="1.0" step="0.01"></td>
+                            <td><input type="text" class="pb input-simples readonly-calc" value="0.000" readonly></td>
+                            <td>
+                                <div class="input-group">
+                                    <span class="input-group-text">R$</span>
+                                    <input type="text" class="custo-unit input-calc mascara-moeda" value="35,00">
+                                </div>
+                            </td>
+                            <td class="text-right total-linha readonly-calc" style="vertical-align: middle;">R$ 0,00</td>
+                            <td style="vertical-align: middle;"><button class="btn btn-remover" onclick="removerLinha(this)">X</button></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="6" class="text-right" style="font-weight: bold; font-size: 16px;">Custo Total da Receita (CMV):</td>
+                            <td class="text-right valor-final text-danger" colspan="2" id="cmv-total">R$ 0,00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="card" style="border-top: 4px solid var(--success);">
+                <h2>4. Engenharia de Cardápio e Lucro</h2>
+                
+                <div style="display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <div class="linha-custo">
+                            <strong>Margem de Lucro Desejada:</strong>
+                            <div class="input-group" style="width: 120px;">
+                                <input type="number" id="lucro-desejado" class="input-calc input-destaque" value="20" step="0.1">
+                                <span class="input-group-text suffix">%</span>
+                            </div>
+                        </div>
+                        <div class="linha-custo" style="background: #ecfdf5; padding: 15px; border-radius: 8px; border: 1px solid #a7f3d0;">
+                            <strong style="font-size: 16px;">Preço de Venda Sugerido:</strong>
+                            <strong class="valor-final text-success" id="preco-sugerido">R$ 0,00</strong>
+                        </div>
+                    </div>
+
+                    <div style="flex: 1; min-width: 250px;">
+                        <div class="linha-custo">
+                            <strong>Preço Praticado (Cardápio):</strong>
+                            <div class="input-group" style="width: 140px;">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" id="preco-praticado" class="input-calc input-destaque mascara-moeda" value="35,00">
+                            </div>
+                        </div>
+                        <div class="linha-vertical" style="margin-top: 15px;">
+                            <span>Seu Lucro Líquido Real será:</span>
+                            <span class="valor-final text-success" id="lucro-real">R$ 0,00 (0%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="app-footer">
+        <p>Desenvolvido por <strong>Henrique Ribeiro</p>
+    </div>
+</div>
+
+<script>
+    // Converte o valor final para o padrão brasileiro
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Pega o texto formatado (ex: 20.000,00) e transforma em número para o JavaScript calcular (20000.00)
+    function extrairNumero(str) {
+        if (!str) return 0;
+        if (typeof str === 'number') return str;
+        let apenasNumeros = str.replace(/[^\d,]/g, '').replace(',', '.');
+        return parseFloat(apenasNumeros) || 0;
+    }
+
+    // Máscara que funciona enquanto você digita no campo
+    function aplicarMascaraMoeda(evento) {
+        let input = evento.target;
+        let valor = input.value.replace(/\D/g, ""); // Remove tudo que não é dígito
+        
+        if (valor === "") {
+            input.value = "";
+            return;
+        }
+
+        valor = (parseInt(valor, 10) / 100).toFixed(2); // Divide por 100 para ter os centavos
+        
+        // Adiciona pontos e vírgula
+        valor = valor.replace(".", ",");
+        valor = valor.replace(/(\d)(\d{3})(\d{3}),/g, "$1.$2.$3,");
+        valor = valor.replace(/(\d)(\d{3}),/g, "$1.$2,");
+        
+        input.value = valor;
+        
+        // Dispara o cálculo automaticamente ao digitar
+        if(input.classList.contains('input-global')) {
+            calcularRateioGlobais();
+        } else {
+            calcularTudo();
+        }
+    }
+
+    function calcularRateioGlobais() {
+        const fat = extrairNumero(document.getElementById('fat-mensal').value) || 1; 
+        const folha = extrairNumero(document.getElementById('folha-mensal').value) || 0;
+        const fixo = extrairNumero(document.getElementById('fixo-mensal').value) || 0;
+
+        const cmoPerc = (folha / fat) * 100;
+        const fixoPerc = (fixo / fat) * 100;
+
+        document.getElementById('cmo-perc').value = cmoPerc.toFixed(1).replace(".", ",");
+        document.getElementById('fixo-perc').value = fixoPerc.toFixed(1).replace(".", ",");
+        
+        calcularTudo();
+    }
+
+    function calcularTudo() {
+        let cmvTotal = 0;
+        const linhas = document.querySelectorAll('#tabela-ingredientes tbody tr');
+        
+        linhas.forEach(linha => {
+            const pl = parseFloat(linha.querySelector('.pl').value) || 0;
+            const fc = parseFloat(linha.querySelector('.fc').value) || 1;
+            const custoUnit = extrairNumero(linha.querySelector('.custo-unit').value) || 0;
+            
+            const pb = pl * fc;
+            linha.querySelector('.pb').value = pb.toFixed(3); 
+            
+            const totalLinha = pb * custoUnit;
+            linha.querySelector('.total-linha').innerText = formatarMoeda(totalLinha); 
+            
+            cmvTotal += totalLinha;
+        });
+        
+        document.getElementById('cmv-total').innerText = formatarMoeda(cmvTotal);
+
+        const cmo = extrairNumero(document.getElementById('cmo-perc').value) || 0;
+        const fixo = extrairNumero(document.getElementById('fixo-perc').value) || 0;
+        const imposto = parseFloat(document.getElementById('imposto-perc').value) || 0;
+        const taxa = parseFloat(document.getElementById('taxa-perc').value) || 0;
+        
+        const despesasTotal = cmo + fixo + imposto + taxa;
+        document.getElementById('despesas-total').innerText = despesasTotal.toFixed(1).replace(".", ",") + '%';
+
+        const lucroDesejado = parseFloat(document.getElementById('lucro-desejado').value) || 0;
+        const indiceDivisor = 1 - ((despesasTotal + lucroDesejado) / 100);
+        
+        if (indiceDivisor > 0) {
+            const precoSugerido = cmvTotal / indiceDivisor;
+            document.getElementById('preco-sugerido').innerText = formatarMoeda(precoSugerido);
+        } else {
+            document.getElementById('preco-sugerido').innerText = "Erro no Markup";
+        }
+
+        const precoPraticado = extrairNumero(document.getElementById('preco-praticado').value) || 0;
+        const descontoDespesas = precoPraticado * (despesasTotal / 100);
+        const lucroReal = precoPraticado - cmvTotal - descontoDespesas;
+        
+        let margemRealPerc = 0;
+        if (precoPraticado > 0) {
+            margemRealPerc = (lucroReal / precoPraticado) * 100;
+        }
+
+        const elementoLucro = document.getElementById('lucro-real');
+        elementoLucro.innerText = `${formatarMoeda(lucroReal)} (${margemRealPerc.toFixed(1).replace(".", ",")}%)`;
+        
+        if (lucroReal < 0) {
+            elementoLucro.className = 'valor-final text-danger';
+        } else if (margemRealPerc < (lucroDesejado - 5)) {
+            elementoLucro.className = 'valor-final text-warning';
+        } else {
+            elementoLucro.className = 'valor-final text-success';
+        }
+    }
+
+    function adicionarLinha() {
+        const tbody = document.querySelector('#tabela-ingredientes tbody');
+        const novaLinha = document.createElement('tr');
+        novaLinha.innerHTML = `
+            <td><input type="text" class="input-simples" placeholder="Nome"></td>
+            <td><input type="text" class="input-simples" placeholder="UDM"></td>
+            <td><input type="number" class="pl input-simples input-calc" value="0.000" step="0.001"></td>
+            <td><input type="number" class="fc input-simples input-calc" value="1.0" step="0.01"></td>
+            <td><input type="text" class="pb input-simples readonly-calc" value="0.000" readonly></td>
+            <td>
+                <div class="input-group">
+                    <span class="input-group-text">R$</span>
+                    <input type="text" class="custo-unit input-calc mascara-moeda" value="0,00">
+                </div>
+            </td>
+            <td class="text-right total-linha readonly-calc" style="vertical-align: middle;">R$ 0,00</td>
+            <td style="vertical-align: middle;"><button class="btn btn-remover" onclick="removerLinha(this)">X</button></td>
+        `;
+        tbody.appendChild(novaLinha);
+        adicionarEventosCalculo();
+    }
+
+    function removerLinha(botao) {
+        botao.closest('tr').remove();
+        calcularTudo();
+    }
+
+    function adicionarEventosCalculo() {
+        // Aplica a máscara e o cálculo aos campos de moeda
+        document.querySelectorAll('.mascara-moeda').forEach(input => {
+            input.removeEventListener('input', aplicarMascaraMoeda);
+            input.addEventListener('input', aplicarMascaraMoeda);
+        });
+
+        // Aplica o cálculo normal aos campos de quantidade e %
+        document.querySelectorAll('.input-calc:not(.mascara-moeda)').forEach(input => {
+            input.removeEventListener('input', calcularTudo);
+            input.addEventListener('input', calcularTudo);
+        });
+        
+        document.querySelectorAll('.input-global:not(.mascara-moeda)').forEach(input => {
+            input.removeEventListener('input', calcularRateioGlobais);
+            input.addEventListener('input', calcularRateioGlobais);
+        });
+    }
+
+    window.onload = function() {
+        adicionarEventosCalculo();
+        calcularRateioGlobais(); 
+    };
+</script>
+
+</body>
+</html>
